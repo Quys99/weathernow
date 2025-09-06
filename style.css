@@ -1,0 +1,556 @@
+/* =========================================================
+   1. CẤU HÌNH CHUNG & BIẾN MÀU (THEME)
+   ========================================================= */
+:root {
+  --bg: #0b1220; /* Nền chính (dark mode) */
+  --card: #121a2b; /* Nền thẻ (card) */
+  --text: #e6eaf2; /* Màu chữ chính */
+  --muted: #9fb0cf; /* Màu chữ phụ (nhạt) */
+  --accent: #3aa0ff; /* Màu nhấn (nút, liên kết) */
+  --ring: rgba(58, 160, 255, 0.35); /* Hiệu ứng viền focus */
+}
+
+/* Reset & chung */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  padding-top: 70px; /* chiều cao header */
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    sans-serif;
+  background: linear-gradient(180deg, #09111f, #0b1220);
+  color: var(--text);
+}
+
+/* =========================================================
+   2. HEADER & CONTROLS
+   ========================================================= */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(9, 17, 31, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.app-header h1 {
+  margin: 0;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Light mode cho Header */
+.light-theme .app-header {
+  background: rgba(255, 255, 255, 0.85); /* nền sáng */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1f2328;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.controls button,
+.controls input {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: none;
+  font-size: 14px;
+}
+.controls button {
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.controls input[type="text"] {
+  background: #1a2335;
+  color: var(--text);
+}
+
+/* Toggle °C ⇆ °F */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  inset: 0;
+  background-color: #ccc;
+  border-radius: 20px;
+  transition: 0.2s;
+}
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+input:checked + .slider {
+  background-color: var(--accent);
+}
+input:checked + .slider:before {
+  transform: translateX(16px);
+}
+
+/* =========================================================
+   3. BỐ CỤC & KHUNG CHUNG
+   ========================================================= */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.card {
+  background: var(--card);
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.hidden {
+  display: none !important;
+}
+#status-msg {
+  padding: 12px 16px;
+  background: var(--card);
+  margin: 16px;
+  border-radius: 6px;
+}
+
+/* Bản đồ Leaflet */
+#map {
+  width: 100%;
+  height: 400px; /* ⚠️ bắt buộc có chiều cao */
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+/* =========================================================
+   4. THỜI TIẾT HIỆN TẠI
+   ========================================================= */
+.current-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.current-main {
+  font-size: 18px;
+}
+.temp {
+  font-size: 48px;
+  font-weight: bold;
+}
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.current-extra {
+  font-size: 14px;
+  color: var(--muted);
+  min-width: 160px;
+}
+
+/* =========================================================
+   5. LƯỚI DỮ LIỆU (Giờ & Ngày)
+   ========================================================= */
+.grid {
+  display: grid;
+  gap: 8px;
+}
+#hourly-grid {
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+}
+#daily-grid {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.grid-item {
+  background: #1a2335;
+  padding: 8px;
+  text-align: center;
+  border-radius: 6px;
+}
+.grid-item .time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.grid-item .temp {
+  font-size: 16px;
+}
+
+/* =========================================================
+   6. FOOTER
+   ========================================================= */
+.footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.footer a {
+  color: var(--accent);
+}
+
+/* =========================================================
+   7. RESPONSIVE
+   ========================================================= */
+@media (max-width: 600px) {
+  .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   8. STATUS (loading, ok, warn, error)
+   ========================================================= */
+#status-msg.status--loading {
+  border-left: 4px solid #9fb0cf;
+}
+#status-msg.status--ok {
+  border-left: 4px solid #39d353;
+}
+#status-msg.status--warn {
+  border-left: 4px solid #ffd33d;
+}
+#status-msg.status--error {
+  border-left: 4px solid #ff6b6b;
+}
+
+/* =========================================================
+   9. HIỆU ỨNG LOADING (Skeleton)
+   ========================================================= */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #162138;
+  border-radius: 6px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  background-size: 200px 100%;
+  animation: skeleton-shimmer 1.2s infinite;
+}
+.skeleton-line {
+  height: 14px;
+  margin: 6px 0;
+}
+.skeleton-lg {
+  height: 44px;
+  margin: 6px 0;
+}
+.skeleton-card {
+  padding: 12px;
+}
+
+/* =========================================================
+   10. CHART & ICON
+   ========================================================= */
+.icon {
+  line-height: 1;
+}
+.chart-legend {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* =========================================================
+   11. THEME SÁNG (Light mode)
+   ========================================================= */
+.light-theme {
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --text: #1f2328;
+  --muted: #57606a;
+  --accent: #0969da;
+  --ring: rgba(9, 105, 218, 0.35);
+  background: #f6f8fa;
+}
+.light-theme body {
+  background: linear-gradient(180deg, #f6f8fa, #eaeef2);
+}
+/* ===== Header (Dark mode mặc định) ===== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: rgba(9, 17, 31, 0.85); /* tối */
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Light mode cho Header */
+.light-theme .app-header {
+  background: rgba(255, 255, 255, 0.85); /* sáng */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1f2328;
+}
+
+/* ===== Grid item (Dark mode) ===== */
+.grid-item {
+  background: #1a2335; /* xanh đậm */
+  padding: 8px;
+  text-align: center;
+  border-radius: 6px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Light mode cho Grid item */
+.light-theme .grid-item {
+  background: #f3f4f6; /* xám nhạt */
+  color: #1f2328;
+  border: 1px solid #e5e7eb;
+}
+
+/* Hover effect cho cả 2 chế độ */
+.grid-item:hover {
+  background: rgba(58, 160, 255, 0.15);
+}
+.light-theme .grid-item:hover {
+  background: rgba(9, 105, 218, 0.1);
+}
+
+/* =========================================================
+   12. AUTOCOMPLETE TÌM KIẾM ĐỊA ĐIỂM
+   ========================================================= */
+.place-search {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+/* ====== Input tìm kiếm ====== */
+#place-input {
+  width: 280px;
+  max-width: 60vw;
+  background: #1a2335; /* Dark mode mặc định */
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: none;
+  transition: background-color 0.3s ease, color 0.3s ease, border 0.3s ease;
+}
+#place-input:focus {
+  outline: none;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* Light mode cho input */
+.light-theme #place-input {
+  background: #ffffff;
+  color: #1f2328;
+  border: 1px solid #d0d7de;
+}
+
+/* ====== Nút tìm kiếm ====== */
+#btn-search {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+#btn-search:hover {
+  background: #2188ff;
+}
+.light-theme #btn-search {
+  background: #0969da;
+}
+.light-theme #btn-search:hover {
+  background: #0550ae;
+}
+
+/* ====== Suggest Box ====== */
+.suggest {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+  display: none;
+  max-height: 280px;
+  overflow: auto;
+  transition: background-color 0.3s ease, border 0.3s ease;
+}
+.suggest.visible {
+  display: block;
+}
+
+/* Suggest Item */
+.suggest-item {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.suggest-item:last-child {
+  border-bottom: none;
+}
+.suggest-item:hover {
+  background: #162138;
+}
+.suggest-item .name {
+  display: block;
+}
+.suggest-item .addr {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Light mode cho suggest */
+.light-theme .suggest {
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+}
+.light-theme .suggest-item {
+  border-bottom: 1px solid #e5e7eb;
+}
+.light-theme .suggest-item:hover {
+  background: #f6f8fa;
+}
+.light-theme .suggest-item .addr {
+  color: #57606a;
+}
+
+/* =========================================================
+   14. CẢNH BÁO THỜI TIẾT (alerts)
+   ========================================================= */
+.alerts-box {
+  padding: 10px;
+}
+.alert {
+  padding: 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+.alert.hot {
+  background: rgba(255, 165, 0, 0.2);
+  color: #b33;
+}
+.alert.cold {
+  background: rgba(135, 206, 235, 0.2);
+  color: #036;
+}
+.alert.rain {
+  background: rgba(0, 128, 255, 0.2);
+  color: #024;
+}
+.alert.wind {
+  background: rgba(192, 192, 192, 0.2);
+  color: #222;
+}
+
+#current-location {
+  grid-column: 1 / -1;
+  font-weight: 500;
+  margin: 6px 0;
+  white-space: nowrap; /* không cho xuống dòng */
+  overflow: hidden; /* ẩn phần dư */
+  text-overflow: ellipsis; /* thêm dấu ... */
+}
+
+/* ===== Bố cục thời tiết hiện tại ===== */
+.current-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* trái - giữa - phải */
+  gap: 12px;
+  align-items: start;
+}
+
+.current-main {
+  grid-column: 1; /* cột trái */
+}
+
+#current-location {
+  grid-column: 2; /* cột giữa */
+  font-weight: 600;
+  text-align: center;
+  align-self: center; /* căn giữa theo chiều dọc */
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.current-extra {
+  grid-column: 3; /* cột thứ 3 */
+  justify-self: end; /* đẩy cả cột sát lề phải */
+  text-align: left; /* nội dung bên trong căn trái */
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .current-row {
+    grid-template-columns: 1fr;
+  }
+  #current-location {
+    text-align: left;
+  }
+  #map {
+    height: 250px; /* nhỏ hơn cho mobile */
+  }
+}
+
+/* Map */
+#map {
+  width: 100%;
+  height: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+}

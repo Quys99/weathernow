@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WeatherNow — Thời tiết theo vị trí</title>
+
+    <!-- 🔹 File CSS chính của ứng dụng -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- 🔹 Thư viện CSS Leaflet (hiển thị bản đồ) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <!-- 🔹 Ngăn lỗi favicon 404 -->
+    <link rel="icon" href="data:," />
+    <meta name="color-scheme" content="dark light" />
+  </head>
+  <body>
+    <!-- 🔹 Thanh tiêu đề (header) + các nút điều khiển -->
+    <header class="app-header">
+      <h1 id="app-title" style="cursor: pointer">🌤️ WeatherNow</h1>
+
+      <div class="controls" role="group" aria-label="Điều khiển">
+        <!-- Nút lấy vị trí hiện tại -->
+        <button id="btn-my-location" type="button">
+          📍 Dùng vị trí của tôi
+        </button>
+
+        <!-- Ô tìm kiếm địa điểm -->
+        <div class="input-group place-search">
+          <input
+            id="place-input"
+            type="text"
+            placeholder="Nhập tên địa điểm (vd: Tân Bình, TP.HCM)"
+            aria-label="Tìm kiếm địa điểm"
+          />
+          <button id="btn-search" type="button" aria-label="Tìm">Tìm</button>
+          <div id="place-suggest" class="suggest"></div>
+        </div>
+
+        <!-- Nút chuyển đổi °C ⇆ °F -->
+        <div class="input-group">
+          <label class="switch">
+            <input id="unit-toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+          <span id="unit-label" aria-live="polite">°C</span>
+        </div>
+
+        <!-- Nút đổi theme (dark / light) -->
+        <button id="btn-theme" type="button" aria-label="Chuyển giao diện">
+          🌙
+        </button>
+
+        <!-- Nút bật/tắt bản đồ chọn vị trí -->
+        <button id="btn-toggle-map" type="button" aria-expanded="false">
+          🗺️ Chọn vị trí
+        </button>
+      </div>
+    </header>
+
+    <!-- 🔹 Khu vực hiển thị thông báo / trạng thái -->
+    <div id="status-msg" role="status" aria-live="polite"></div>
+
+    <!-- 🔹 Bản đồ chọn vị trí (ẩn mặc định) -->
+    <div id="map-section" class="hidden">
+      <h2>Chọn vị trí trên bản đồ</h2>
+      <p>Bấm lên bản đồ để chọn tọa độ • Kéo để di chuyển • Cuộn để zoom</p>
+      <div id="map"></div>
+      <!-- Dành cho bản đồ Leaflet cơ bản -->
+      <div id="weather-map" class="map"></div>
+      <!-- Thêm cho bản đồ thời tiết -->
+    </div>
+
+    <!-- 🔹 Nội dung chính -->
+    <main class="container">
+      <!-- Thời tiết hiện tại -->
+      <section id="current" class="card">
+        <h2>Hiện tại</h2>
+        <div class="current-row">
+          <div class="current-main">
+            <div class="temp" id="current-temp">--</div>
+            <div class="sub" id="current-time">--:--</div>
+            <div class="sub" id="current-apparent">Cảm nhận: --</div>
+            <div class="sub">
+              <span id="current-wind">Gió: --</span> •
+              <span id="current-humidity">Độ ẩm: --</span>
+            </div>
+          </div>
+          <!-- 🔹 Thêm dòng hiển thị vị trí -->
+        <div id="current-location" class="sub">Vị trí: --</div>
+          <div class="current-extra">
+            <div>Áp suất: <span id="current-pressure">--</span></div>
+            <div>Tầm nhìn: <span id="current-visibility">--</span></div>
+            <div>Mưa (xác suất): <span id="current-precip">--</span></div>
+            <div>Mây: <span id="current-cloudcover">--</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dự báo theo giờ -->
+      <section id="hourly" class="card">
+        <h2 id="hourly-title">Trong ngày</h2>
+        <div id="hourly-grid" class="grid"></div>
+      </section>
+
+      <!-- Cảnh báo thời tiết -->
+      <section id="alerts" class="card">
+        <h2>Cảnh báo thời tiết</h2>
+        <div id="alert-messages" class="alerts-box"></div>
+      </section>
+
+      <!-- Biểu đồ nhiệt độ hôm nay -->
+      <section id="chart" class="card">
+        <h2>Biểu đồ nhiệt độ (hôm nay)</h2>
+        <canvas id="temp-chart" height="180"></canvas>
+        <div class="sub">Đường liền: Nhiệt độ • Đường chấm: Cảm nhận</div>
+      </section>
+
+      <!-- Dự báo 7 ngày -->
+      <section id="daily" class="card">
+        <h2>7 ngày tới</h2>
+        <div id="daily-grid" class="grid"></div>
+      </section>
+    </main>
+
+    <!-- 🔹 Footer -->
+    <footer class="footer">
+      <p>
+        Dữ liệu thời tiết:
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+          >Open-Meteo</a
+        >
+      </p>
+    </footer>
+
+    <!-- 🔹 Thư viện JS Leaflet (cho bản đồ) -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <!-- 🔹 Thư viện Chart.js (vẽ biểu đồ nhiệt độ) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 🔹 File JS chính điều khiển logic app -->
+    <script src="app.js" defer></script>
+  </body>
+</html>
