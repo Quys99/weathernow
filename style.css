@@ -510,47 +510,72 @@ input:checked + .slider:before {
 /* ===== Bố cục thời tiết hiện tại ===== */
 .current-row {
   display: grid;
-  grid-template-columns: 1fr auto 1fr; /* trái - giữa - phải */
+  grid-template-columns: 1fr auto 1fr;
   gap: 12px;
   align-items: start;
 }
 
-.current-main {
-  grid-column: 1; /* cột trái */
-}
-
-#current-location {
-  grid-column: 2; /* cột giữa */
-  font-weight: 600;
-  text-align: center;
-  align-self: center; /* căn giữa theo chiều dọc */
-  word-wrap: break-word;
-  overflow-wrap: anywhere;
-}
-
-.current-extra {
-  grid-column: 3; /* cột thứ 3 */
-  justify-self: end; /* đẩy cả cột sát lề phải */
-  text-align: left; /* nội dung bên trong căn trái */
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  /* Tablet */
   .current-row {
     grid-template-columns: 1fr;
   }
   #current-location {
-    text-align: left;
-  }
-  #map {
-    height: 250px; /* nhỏ hơn cho mobile */
+    text-align: center;
+    margin: 8px 0;
   }
 }
 
-/* Map */
+/* ===== Responsive ===== */
 #map {
   width: 100%;
   height: 400px;
   border-radius: 12px;
-  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  #map {
+    height: 240px; /* nhỏ hơn trên mobile */
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.app-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+h1 {
+  font-size: 24px;
+}
+h2 {
+  font-size: 20px;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 18px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  body {
+    font-size: 14px;
+  }
+}
+
+#chart {
+  max-width: 100%;
+  overflow-x: auto;
 }
